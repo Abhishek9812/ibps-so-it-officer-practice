@@ -1,7 +1,7 @@
 import json, random
 R=random.Random(7)
 PIN=("None of","All of","Both ","No correction","No error","No dependency")
-def parse(fn):
+def parse(fn,n=50):
     out=[]; ctx=None
     for ln in open(fn,encoding='utf8'):
         ln=ln.rstrip('\n')
@@ -23,7 +23,7 @@ def parse(fn):
         assert 0<=q['a']<5
         if ctx and q['t'] in('Sentence rearrangement','Reading comprehension','Cloze test'): q['ctx']=ctx
         out.append(q)
-    assert len(out)==50,(fn,len(out))
+    assert len(out)==n,(fn,len(out))
     return out
 secs=[
  dict(id='pk',name='Professional Knowledge',short='PK',marks=1,secs=2250,syllabus='DBMS keys, functional dependencies, normalization',qs=parse('pk.txt')),
@@ -47,6 +47,14 @@ pk26=[dict(id='pk',name='Professional Knowledge',short='PK',marks=1,secs=2250,
   qs=parse('pk_so26.txt'))]
 add_test('pk-so26','PK Set: SO IT Mains 2026 pattern','2026-11-14','Topics and numericals from the IBPS SO IT Mains paper of 1 Nov 2026, moderate to hard',pk26)
 
+d12=[
+ dict(id='pk',name='Professional Knowledge',short='PK',marks=1,secs=1800,syllabus='OS scheduling and memory, networks, DBMS transactions and SQL, data structures, software engineering, security, architecture numericals',qs=parse('pk_d12.txt',40)),
+ dict(id='ck',name='Computer Knowledge',short='CK',marks=0.5,secs=900,syllabus='MS Word, Excel, PowerPoint, shortcuts, memory, hardware, internet, number system, security',qs=parse('ck_d12.txt',40)),
+ dict(id='el',name='English Language',short='EL',marks=0.5,secs=1800,syllabus='Error detection, fill in the blanks, vocabulary, idioms, sentence improvement, cloze',qs=parse('en_d12.txt',40)),
+ dict(id='ga',name='General / Financial Awareness',short='GA',marks=1,secs=900,syllabus='December 2026 RBI policy, RRBs, NABARD, priority sector, NPA, Basel, payments, schemes, money market',qs=parse('ga_d12.txt',40)),
+]
+add_test('day12','Day 12: PK, Computer, English, GA','2026-12-11','Exam-size sections (40 questions each) with exam timings: PK 30 min, Computer 15 min, English 30 min, GA 15 min',d12)
+
 json.dump(dict(exam='IBPS RRB Officer Scale II (IT)',examDate='2026-12-20',tests=TESTS),open('../tests/index.json','w'),ensure_ascii=False)
 from collections import Counter
-for s in secs+pk26: print(s['id'],len(s['qs']),Counter(q['a'] for q in s['qs']))
+for s in secs+pk26+d12: print(s['id'],len(s['qs']),Counter(q['a'] for q in s['qs']))
